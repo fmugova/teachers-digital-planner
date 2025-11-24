@@ -6,29 +6,41 @@ import { BookOpen, Users, Calendar, ClipboardList } from "lucide-react";
 
 export default async function Dashboard() {
   const session = await getServerSession(authOptions);
+  const userId = session?.user?.id;
 
-  const [classCount, studentCount, lessonCount] = await Promise.all([
+  if (!userId) {
+    return <div>Please sign in to view your dashboard.</div>;
+  }
+
+  const [classCount, studentCount, lessonCount, assignmentCount] = await Promise.all([
     prisma.class.count({
-      where: { teacherId: (session?.user as any)?.id },
+      where: { teacherId: userId },
     }),
     prisma.student.count({
       where: {
         class: {
-          teacherId: (session?.user as any)?.id,
+          teacherId: userId,
         },
       },
     }),
     prisma.lesson.count({
       where: {
         class: {
-          teacherId: (session?.user as any)?.id,
+          teacherId: userId,
+        },
+      },
+    }),
+    prisma.assignment.count({
+      where: {
+        class: {
+          teacherId: userId,
         },
       },
     }),
   ]);
 
   const recentClasses = await prisma.class.findMany({
-    where: { teacherId: (session?.user as any)?.id },
+    where: { teacherId: userId },
     take: 5,
     orderBy: { updatedAt: "desc" },
   });
@@ -57,7 +69,7 @@ export default async function Dashboard() {
     },
     {
       title: "Assignments",
-      value: 0,
+      value: assignmentCount,
       icon: ClipboardList,
       color: "bg-orange-500",
       href: "/dashboard/assignments",

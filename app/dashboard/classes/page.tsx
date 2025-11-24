@@ -6,9 +6,14 @@ import { Plus } from "lucide-react";
 
 export default async function ClassesPage() {
   const session = await getServerSession(authOptions);
+  const userId = session?.user?.id;
+
+  if (!userId) {
+    return <div>Please sign in to view your classes.</div>;
+  }
 
   const classes = await prisma.class.findMany({
-    where: { teacherId: (session?.user as any)?.id },
+    where: { teacherId: userId },
     include: {
       _count: {
         select: { students: true },

@@ -4,7 +4,12 @@ import { signOut } from "next-auth/react";
 import { LogOut, User } from "lucide-react";
 
 interface HeaderProps {
-  user: any;
+  user: {
+    name?: string | null;
+    email?: string | null;
+    id?: string;
+    role?: string;
+  } | undefined;
 }
 
 export default function Header({ user }: HeaderProps) {
